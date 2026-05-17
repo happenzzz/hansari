@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>동물 정보 검색 엔진</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --google-blue: #4285f4;
+      --google-red: #ea4335;
+      --google-yellow: #fbbc05;
+      --google-green: #34a853;
+      --bg-color: #ffffff;
+      --search-bar-border: #dfe1e5;
+      --text-link: #1a0dab;
+      --text-desc: #4d5156;
+      --text-site: #202124;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, 'Nanum Gothic', sans-serif;
+      background: var(--bg-color);
+      color: #202124;
+      overflow-x: hidden;
+    }
+
+    button, input { font-family: inherit; }
+
+    #homeScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .logo {
+      font-family: 'Jua', Arial, sans-serif;
+      font-size: 3.5rem;
+      line-height: 1;
+      margin-bottom: 26px;
+      display: flex;
+      gap: 5px;
+      letter-spacing: -1px;
+    }
+
+    .logo span:nth-child(1), .small-logo span:nth-child(1) { color: var(--google-blue); }
+    .logo span:nth-child(2), .small-logo span:nth-child(2) { color: var(--google-red); }
+    .logo span:nth-child(3), .small-logo span:nth-child(3) { color: var(--google-yellow); }
+    .logo span:nth-child(4), .small-logo span:nth-child(4) { color: var(--google-blue); }
+    .logo span:nth-child(5) { color: var(--google-green); }
+    .logo span:nth-child(6) { color: var(--google-red); }
+
+    .search-container {
+      width: 100%;
+      max-width: 584px;
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 17px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9aa0a6;
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .search-bar {
+      width: 100%;
+      height: 44px;
+      padding: 12px 20px 12px 45px;
+      border: 1px solid var(--search-bar-border);
+      border-radius: 24px;
+      outline: none;
+      font-size: 16px;
+      background: white;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .search-bar:hover,
+    .search-bar:focus {
+      box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+      border-color: rgba(223, 225, 229, 0);
+    }
+
+    .list-container {
+      width: 100%;
+      max-width: 700px;
+      text-align: center;
+    }
+
+    .list-title {
+      font-family: 'Jua', Arial, sans-serif;
+      font-size: 1.15rem;
+      color: #202124;
+      margin-bottom: 16px;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tag-btn {
+      border: 1px solid #f8f9fa;
+      border-radius: 15px;
+      background: #f8f9fa;
+      color: #3c4043;
+      padding: 7px 14px;
+      font-size: 0.92rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .tag-btn:hover {
+      border-color: #dadce0;
+      background: #f1f3f4;
+    }
+
+    #searchResultScreen {
+      display: none;
+      padding-top: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      padding: 0 28px 20px;
+      border-bottom: 1px solid #ebebeb;
+      background: white;
+      gap: 28px;
+    }
+
+    .small-logo {
+      font-family: 'Jua', Arial, sans-serif;
+      font-size: 1.55rem;
+      white-space: nowrap;
+      cursor: pointer;
+      letter-spacing: -1px;
+    }
+
+    .top-search-wrap {
+      width: 100%;
+      max-width: 500px;
+      position: relative;
+    }
+
+    .result-stats {
+      padding: 15px 160px;
+      color: #70757a;
+      font-size: 14px;
+    }
+
+    .results-list {
+      padding: 0 160px;
+      max-width: 900px;
+    }
+
+    .result-item {
+      margin-bottom: 30px;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .site-info {
+      color: var(--text-site);
+      font-size: 12px;
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .result-title {
+      display: inline-block;
+      color: var(--text-link);
+      font-size: 20px;
+      font-weight: normal;
+      line-height: 1.35;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .result-title:hover { text-decoration: underline; }
+
+    .result-desc {
+      color: var(--text-desc);
+      font-size: 14px;
+      line-height: 1.58;
+    }
+
+    .no-result {
+      padding: 40px 0;
+      color: var(--text-site);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .no-result ul {
+      margin-left: 22px;
+      color: var(--text-desc);
+    }
+
+    #detailScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #f0f4f8;
+      z-index: 100;
+      overflow-y: auto;
+      padding: 60px 20px 40px;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 15px;
+      left: 20px;
+      padding: 8px 16px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: 'Jua', Arial, sans-serif;
+      z-index: 110;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .animal-card {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .detail-head {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #detailType {
+      display: inline-block;
+      background: #8bb8f8;
+      color: white;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    #detailName {
+      font-family: 'Jua', Arial, sans-serif;
+      font-size: 3rem;
+      margin-top: 10px;
+    }
+
+    .detail-help {
+      color: #64748b;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .timeline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .stage-card {
+      flex: 1;
+      min-width: 220px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 25px 20px;
+      border-radius: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s;
+    }
+
+    .stage-card:hover { transform: translateY(-5px); }
+
+    .stage-icon {
+      font-size: 3.5rem;
+      margin-bottom: 15px;
+    }
+
+    .stage-card h4 {
+      font-family: 'Jua', Arial, sans-serif;
+      color: #2563eb;
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+    }
+
+    .stage-card p {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .img-search-btn {
+      margin-top: auto;
+      padding: 10px;
+      background: #4ade80;
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .img-search-btn:hover { background: #22c55e; }
+
+    #wrongAlert {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 400px;
+      max-width: 90%;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(0,0,0,0.3);
+      z-index: 200;
+    }
+
+    #wrongAlert h3 {
+      font-family: 'Jua', Arial, sans-serif;
+      color: var(--google-red);
+      margin-bottom: 10px;
+    }
+
+    #wrongAlert p {
+      line-height: 1.55;
+      color: #333;
+    }
+
+    #wrongAlert button {
+      margin-top: 20px;
+      padding: 10px 25px;
+      border: none;
+      background: var(--google-blue);
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1024px) {
+      .result-stats, .results-list { padding-left: 40px; padding-right: 40px; }
+    }
+
+    @media (max-width: 768px) {
+      .logo { font-size: 2.5rem; }
+      .top-bar { padding: 0 16px 16px; gap: 14px; align-items: flex-start; }
+      .small-logo { font-size: 1.3rem; padding-top: 8px; }
+      .result-stats, .results-list { padding-left: 20px; padding-right: 20px; }
+      .timeline { flex-direction: column; }
+      .animal-card { padding: 28px 18px; }
+      #detailName { font-size: 2.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="homeScreen">
+    <div class="logo" aria-label="동물검색세상">
+      <span>동</span><span>물</span><span>검</span><span>색</span><span>세</span><span>상</span>
+    </div>
+
+    <div class="search-container">
+      <span class="search-icon">⌕</span>
+      <input
+        type="text"
+        id="mainSearch"
+        class="search-bar"
+        placeholder="찾고 싶은 동물을 입력하세요 (예: 뱀의 한살이)"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="list-container">
+      <p class="list-title">🔎 탐험 가능한 동물 목록</p>
+      <div id="tagCloud" class="tag-cloud"></div>
+    </div>
+  </div>
+
+  <div id="searchResultScreen">
+    <div class="top-bar">
+      <div class="small-logo" id="homeLogo" aria-label="홈으로 돌아가기">
+        <span>동</span><span>물</span><span>검</span><span>색</span>
+      </div>
+      <div class="top-search-wrap">
+        <input type="text" id="topSearch" class="search-bar" autocomplete="off" />
+      </div>
+    </div>
+    <div class="result-stats" id="statsArea"></div>
+    <div class="results-list" id="resultsList"></div>
+  </div>
+
+  <div id="detailScreen">
+    <button class="back-btn" id="backBtn">← 목록으로 돌아가기</button>
+    <div class="animal-card">
+      <div class="detail-head">
+        <span id="detailType">분류</span>
+        <h2 id="detailName">동물 이름</h2>
+        <p class="detail-help">성장 단계별 이미지를 검색하여 실제 모습을 관찰해봅시다.</p>
+      </div>
+      <div id="detailTimeline" class="timeline"></div>
+    </div>
+  </div>
+
+  <div id="wrongAlert" role="alertdialog" aria-modal="true">
+    <h3>잠깐! 🛑</h3>
+    <p id="alertMsg">이 사이트는 우리가 찾는 정보가 아닌 것 같아요.</p>
+    <button id="closeAlertBtn">다시 찾아보기</button>
+  </div>
+
+  <script>
+    const animalData = {
+      "배추흰나비": { type: "곤충 (완전 탈바꿈)", stages: ["알", "애벌레", "번데기", "어른벌레"] },
+      "사슴벌레": { type: "곤충 (완전 탈바꿈)", stages: ["알", "애벌레", "번데기", "어른벌레"] },
+      "개구리": { type: "양서류", stages: ["알", "올챙이", "어린 개구리", "다 자란 개구리"] },
+      "닭": { type: "조류", stages: ["알", "병아리", "큰 닭"] },
+      "강아지": { type: "포유류", stages: ["새끼 강아지", "어린 강아지", "다 자란 개"] },
+      "뱀": { type: "파충류", stages: ["알", "어린 뱀", "다 자란 뱀"] },
+      "북극곰": { type: "포유류", stages: ["새끼 북극곰", "어린 북극곰", "다 자란 북극곰"] },
+      "문어": { type: "연체동물", stages: ["알", "어린 문어", "다 자란 문어"] },
+      "오징어": { type: "연체동물", stages: ["알", "어린 오징어", "다 자란 오징어"] },
+      "개미": { type: "곤충 (완전 탈바꿈)", stages: ["알", "애벌레", "번데기", "어른벌레"] },
+      "잠자리": { type: "곤충 (불완전 탈바꿈)", stages: ["알", "약충(애벌레)", "어른벌레"] },
+      "매미": { type: "곤충 (불완전 탈바꿈)", stages: ["알", "애벌레", "어른벌레"] },
+      "무당벌레": { type: "곤충 (완전 탈바꿈)", stages: ["알", "애벌레", "번데기", "어른벌레"] },
+      "장수풍뎅이": { type: "곤충 (완전 탈바꿈)", stages: ["알", "애벌레", "번데기", "어른벌레"] },
+      "연어": { type: "어류", stages: ["알", "치어", "다 자란 연어"] },
+      "상어": { type: "어류", stages: ["알/새끼", "어린 상어", "다 자란 상어"] },
+      "고래": { type: "포유류", stages: ["새끼 고래", "다 자란 고래"] },
+      "해마": { type: "어류", stages: ["알", "치어", "다 자란 해마"] },
+      "토끼": { type: "포유류", stages: ["새끼 토끼", "다 자란 토끼"] },
+      "코끼리": { type: "포유류", stages: ["새끼 코끼리", "어린 코끼리", "다 자란 코끼리"] },
+      "판다": { type: "포유류", stages: ["새끼 판다", "어린 판다", "다 자란 판다"] },
+      "펭귄": { type: "조류", stages: ["알", "새끼 펭귄", "다 자란 펭귄"] },
+      "기린": { type: "포유류", stages: ["새끼 기린", "어린 기린", "다 자란 기린"] },
+      "거북": { type: "파충류", stages: ["알", "어린 거북", "다 자란 거북"] },
+      "달팽이": { type: "연체동물", stages: ["알", "어린 달팽이", "다 자란 달팽이"] },
+      "고양이": { type: "포유류", stages: ["새끼 고양이", "어린 고양이", "다 자란 고양이"] },
+      "호랑이": { type: "포유류", stages: ["새끼 호랑이", "어린 호랑이", "다 자란 호랑이"] },
+      "사자": { type: "포유류", stages: ["새끼 사자", "어린 사자", "다 자란 사자"] },
+      "돌고래": { type: "포유류", stages: ["새끼 돌고래", "다 자란 돌고래"] },
+      "해파리": { type: "자포동물", stages: ["알", "폴립", "메두사"] },
+      "가재": { type: "갑각류", stages: ["알", "어린 가재", "다 자란 가재"] },
+      "게": { type: "갑각류", stages: ["알", "유생", "어린 게", "다 자란 게"] },
+      "지렁이": { type: "환형동물", stages: ["알", "어린 지렁이", "다 자란 지렁이"] },
+      "참새": { type: "조류", stages: ["알", "새끼 참새", "다 자란 참새"] },
+      "제비": { type: "조류", stages: ["알", "새끼 제비", "다 자란 제비"] },
+      "캥거루": { type: "포유류", stages: ["새끼", "주머니 속 성장", "다 자란 캥거루"] },
+      "다람쥐": { type: "포유류", stages: ["새끼 다람쥐", "다 자란 다람쥐"] },
+      "하마": { type: "포유류", stages: ["새끼 하마", "다 자란 하마"] }
+    };
+
+    const fakeSites = [
+      { title: "최저가 쇼핑몰 - 동물 용품 전문", desc: "사료, 장난감, 케이지를 최저가에 만나보세요. 회원 가입 시 5,000원 쿠폰 증정!", type: "ad" },
+      { title: "플래시 게임 - 나만의 동물 키우기", desc: "먹이를 주고 집을 꾸며주며 나만의 동물을 가장 크게 키워보세요! 실시간 랭킹 시스템.", type: "game" },
+      { title: "속보: 희귀 동물 발견 소식", desc: "도심 한복판에서 멸종 위기종이 발견되어 화제가 되고 있습니다. 시민들의 주의를 당부합니다.", type: "news" }
+    ];
+
+    const homeScreen = document.getElementById('homeScreen');
+    const searchResultScreen = document.getElementById('searchResultScreen');
+    const detailScreen = document.getElementById('detailScreen');
+    const mainSearch = document.getElementById('mainSearch');
+    const topSearch = document.getElementById('topSearch');
+    const tagCloud = document.getElementById('tagCloud');
+    const statsArea = document.getElementById('statsArea');
+    const resultsList = document.getElementById('resultsList');
+    const wrongAlert = document.getElementById('wrongAlert');
+    const alertMsg = document.getElementById('alertMsg');
+
+    function preprocessQuery(query) {
+      return query.replace(/의?\s*한살이/g, '').trim();
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function initTags() {
+      Object.keys(animalData).sort().forEach((name) => {
+        const btn = document.createElement('button');
+        btn.className = 'tag-btn';
+        btn.type = 'button';
+        btn.textContent = name;
+        btn.addEventListener('click', () => {
+          mainSearch.value = name;
+          startSearch();
+        });
+        tagCloud.appendChild(btn);
+      });
+    }
+
+    function startSearch() {
+      const input = homeScreen.style.display === 'none' ? topSearch : mainSearch;
+      const queryRaw = input.value.trim();
+      if (!queryRaw) return;
+
+      const animalName = preprocessQuery(queryRaw);
+      homeScreen.style.display = 'none';
+      searchResultScreen.style.display = 'block';
+      topSearch.value = queryRaw;
+      generateResults(animalName);
+    }
+
+    function showHome() {
+      searchResultScreen.style.display = 'none';
+      detailScreen.style.display = 'none';
+      homeScreen.style.display = 'flex';
+      wrongAlert.style.display = 'none';
+      mainSearch.focus();
+    }
+
+    function fakeCount(animalName) {
+      let total = 0;
+      for (const ch of animalName) total += ch.charCodeAt(0);
+      return 10000 + (total * 137) % 500000;
+    }
+
+    function generateResults(animalName) {
+      resultsList.innerHTML = '';
+
+      if (!animalData[animalName]) {
+        statsArea.textContent = '검색결과 0개';
+        resultsList.innerHTML = `
+          <div class="no-result">
+            <p><b>'${escapeHtml(animalName)}'</b>에 대한 검색 결과가 없습니다.</p>
+            <p>제안:</p>
+            <ul>
+              <li>동물 이름이 정확한지 확인해 보세요.</li>
+              <li>목록에 있는 동물을 검색해 보세요.</li>
+            </ul>
+          </div>
+        `;
+        return;
+      }
+
+      statsArea.textContent = `검색결과 약 ${fakeCount(animalName).toLocaleString()}개 (0.35초)`;
+
+      const otherAnimals = Object.keys(animalData).filter((name) => name !== animalName).sort();
+      const trapAnimal = otherAnimals[0];
+
+      const results = [
+        {
+          title: `[초등과학] ${animalName}의 한살이 과정 완벽 정리`,
+          desc: `${animalName}이(가) 태어나서 자라는 모든 과정을 단계별로 알아보고 관찰 사진을 확인해봅시다. 교과서 핵심 내용 수록.`,
+          type: 'real',
+          url: `https://www.animal-science.go.kr > learn > ${animalName}`
+        },
+        {
+          title: `[필독] ${trapAnimal}의 한살이 관찰 일기`,
+          desc: `오늘은 ${trapAnimal}을(를) 관찰했습니다. 알부터 성충이 되기까지의 신비로운 변화를 사진과 함께 공개합니다.`,
+          type: 'trap',
+          animal: trapAnimal,
+          url: `https://blog.naver.com > animal_love > ${trapAnimal}`
+        },
+        ...fakeSites.map((site) => ({
+          title: `${animalName} ${site.title}`,
+          desc: site.desc,
+          type: site.type,
+          url: `https://www.${site.type}-portal.com > search`
+        }))
+      ];
+
+      results.forEach((result) => addResultItem(result, animalName));
+    }
+
+    function addResultItem(result, query) {
+      const item = document.createElement('div');
+      item.className = 'result-item';
+
+      const site = document.createElement('div');
+      site.className = 'site-info';
+      site.textContent = result.url;
+
+      const title = document.createElement('h3');
+      title.className = 'result-title';
+      title.textContent = result.title;
+      title.addEventListener('click', () => handleResultClick(result.type, query, result.animal || ''));
+
+      const desc = document.createElement('p');
+      desc.className = 'result-desc';
+      desc.textContent = result.desc;
+
+      item.append(site, title, desc);
+      resultsList.appendChild(item);
+    }
+
+    function handleResultClick(type, query, trapAnimal) {
+      if (type === 'real') {
+        openDetail(query);
+        return;
+      }
+
+      if (type === 'ad') alertMsg.textContent = "이곳은 물건을 파는 쇼핑몰이에요. '성장 과정' 정보는 과학 탐구 사이트에서 찾아보세요!";
+      if (type === 'news') alertMsg.textContent = '이곳은 뉴스 기사에요. 한살이 전체 과정을 공부하기에는 정보가 부족해요.';
+      if (type === 'game') alertMsg.textContent = '재미있는 게임 사이트네요! 하지만 지금은 숙제를 위해 한살이 정보를 먼저 찾아야 해요.';
+      if (type === 'trap') alertMsg.textContent = `우리는 '${query}'의 한살이를 찾고 있어요. 하지만 이 사이트는 '${trapAnimal}'에 대한 정보를 담고 있네요! 제목을 잘 읽어보세요.`;
+      wrongAlert.style.display = 'block';
+    }
+
+    function openDetail(query) {
+      const data = animalData[query];
+      document.getElementById('detailName').textContent = query;
+      document.getElementById('detailType').textContent = data.type;
+
+      const timeline = document.getElementById('detailTimeline');
+      timeline.innerHTML = '';
+
+      data.stages.forEach((stage, index) => {
+        const card = document.createElement('div');
+        card.className = 'stage-card';
+
+        const icon = document.createElement('div');
+        icon.className = 'stage-icon';
+        icon.textContent = getIcon(stage);
+
+        const title = document.createElement('h4');
+        title.textContent = `${index + 1}. ${stage}`;
+
+        const text = document.createElement('p');
+        text.innerHTML = `이 시기의 ${escapeHtml(query)}은(는)<br>어떤 모습일까요?`;
+
+        const link = document.createElement('a');
+        link.className = 'img-search-btn';
+        link.href = `https://www.google.com/search?q=${encodeURIComponent(query + ' ' + stage)}&tbm=isch`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `🔍 ${stage} 사진 보기`;
+
+        card.append(icon, title, text, link);
+        timeline.appendChild(card);
+      });
+
+      detailScreen.style.display = 'block';
+    }
+
+    function getIcon(name) {
+      if (name.includes('알')) return '🥚';
+      if (name.includes('애벌레') || name.includes('유생') || name.includes('약충') || name.includes('폴립')) return '🐛';
+      if (name.includes('번데기') || name.includes('주머니')) return '🪹';
+      if (name.includes('새끼') || name.includes('어린') || name.includes('병아리') || name.includes('치어')) return '🐣';
+      if (name.includes('올챙이')) return '🐟';
+      if (name.includes('다 자란') || name.includes('어른') || name.includes('큰 닭') || name.includes('메두사')) return '✨';
+      return '🐾';
+    }
+
+    mainSearch.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') startSearch();
+    });
+
+    topSearch.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') startSearch();
+    });
+
+    document.getElementById('homeLogo').addEventListener('click', showHome);
+    document.getElementById('backBtn').addEventListener('click', () => {
+      detailScreen.style.display = 'none';
+    });
+    document.getElementById('closeAlertBtn').addEventListener('click', () => {
+      wrongAlert.style.display = 'none';
+    });
+
+    initTags();
+  </script>
+</body>
+</html>
